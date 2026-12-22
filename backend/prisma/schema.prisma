@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FULFILLED
+  CANCELLED
+  REFUNDED
+}
+
+model User {
+  id           String     @id @default(cuid()) @db.VarChar(30)
+  email        String     @unique @db.VarChar(191)
+  passwordHash String     @db.VarChar(255)
+  firstName    String     @db.VarChar(100)
+  lastName     String     @db.VarChar(100)
+  role         UserRole   @default(CUSTOMER)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  cart         Cart?
+  wishlist     Wishlist?
+  orders       Order[]
+}
+
+model Book {
+  id          String         @id @default(cuid()) @db.VarChar(30)
+  slug        String         @unique @db.VarChar(191)
+  isbn        String?        @unique @db.VarChar(17)
+  title       String         @db.VarChar(255)
+  author      String         @db.VarChar(191)
+  description String?        @db.Text
+  price       Decimal        @db.Decimal(10, 2)
+  currency    String         @default("USD") @db.Char(3)
+  stock       Int            @default(0)
+  coverImage  String?        @db.VarChar(2048)
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  categories  BookCategory[]
+  cartItems   CartItem[]
+  wishlistItems WishlistItem[]
+  orderItems  OrderItem[]
+
+  @@index([title])
+  @@index([author])
+}
+
+model Category {
+  id        String         @id @default(cuid()) @db.VarChar(30)
+  slug      String         @unique @db.VarChar(191)
+  name      String         @unique @db.VarChar(100)
+  createdAt DateTime       @default(now())
+  books     BookCategory[]
+}
+
+model BookCategory {
+  bookId     String   @db.VarChar(30)
+  categoryId String   @db.VarChar(30)
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, categoryId])
+  @@index([categoryId])
+}
+
+model Cart {
+  id        String     @id @default(cuid()) @db.VarChar(30)
+  userId    String     @unique @db.VarChar(30)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+}
+
+model CartItem {
+  cartId    String   @db.VarChar(30)
+  bookId    String   @db.VarChar(30)
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([cartId, bookId])
+  @@index([bookId])
+}
+
+model Wishlist {
+  id        String         @id @default(cuid()) @db.VarChar(30)
+  userId    String         @unique @db.VarChar(30)
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     WishlistItem[]
+}
+
+model WishlistItem {
+  wishlistId String   @db.VarChar(30)
+  bookId     String   @db.VarChar(30)
+  createdAt  DateTime @default(now())
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([wishlistId, bookId])
+  @@index([bookId])
+}
+
+model Order {
+  id            String      @id @default(cuid()) @db.VarChar(30)
+  userId        String      @db.VarChar(30)
+  status        OrderStatus @default(PENDING)
+  currency      String      @default("USD") @db.Char(3)
+  total         Decimal     @db.Decimal(10, 2)
+  shippingName  String      @db.VarChar(191)
+  shippingAddress String    @db.VarChar(255)
+  shippingCity  String      @db.VarChar(100)
+  shippingRegion String?    @db.VarChar(100)
+  shippingPostalCode String @db.VarChar(32)
+  shippingCountry String    @db.Char(2)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items         OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  orderId   String   @db.VarChar(30)
+  bookId    String?  @db.VarChar(30)
+  title     String   @db.VarChar(255)
+  author    String   @db.VarChar(191)
+  unitPrice Decimal  @db.Decimal(10, 2)
+  quantity  Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  book      Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+
+  @@index([bookId])
+}

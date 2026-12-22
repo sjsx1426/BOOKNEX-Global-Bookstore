@@ -1,0 +1,13 @@
+export { default as About } from './About.jsx';
+export { default as AdminDashboard } from './AdminDashboard.jsx';
+export { default as AdminLogin } from './AdminLogin.jsx';
+export { default as BookDetails } from './BookDetails.jsx';
+export { default as Cart } from './Cart.jsx';
+export { default as Categories } from './Categories.jsx';
+export { default as Contact } from './Contact.jsx';
+export { default as Home } from './Home.jsx';
+export { default as Login } from './Login.jsx';
+export { default as NotFound } from './NotFound.jsx';
+export { default as Register } from './Register.jsx';
+export { default as Shop } from './Shop.jsx';
+export { default as Wishlist } from './Wishlist.jsx';
