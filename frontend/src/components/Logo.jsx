@@ -2,9 +2,9 @@ export default function Logo({ compact = false, className = '' }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <img
-        className={compact ? 'h-9 w-9 rounded-full object-cover object-top' : 'h-11 w-11 rounded-full object-cover object-top'}
-        src="/assets/booknex-logo.jpg"
-        alt=""
+        className={compact ? 'h-10 w-16 object-contain' : 'h-12 w-20 object-contain'}
+        src="/assets/booknex-comic-logo.png"
+        alt="BOOKNEX"
       />
       {!compact && (
         <span className="leading-none">
