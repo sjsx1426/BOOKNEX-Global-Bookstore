@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BookCard from '../components/BookCard.jsx';
 import Button from '../components/Button.jsx';
 import Logo from '../components/Logo.jsx';
@@ -13,22 +15,61 @@ export default function Home() {
   usePageTitle('Stories worth keeping');
   const [featured, setFeatured] = useState([]);
   const [categories, setCategories] = useState([]);
+  const rootRef = useRef(null);
 
   useEffect(() => {
     api.featured().then(({ items }) => setFeatured(items)).catch(() => setFeatured([]));
     api.categories().then(({ items }) => setCategories(items)).catch(() => setCategories([]));
   }, []);
 
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const context = gsap.context(() => {
+      gsap.to('.cinematic-hero-copy', {
+        y: -110,
+        opacity: 0,
+        scrollTrigger: { trigger: '.cinematic-hero', start: 'top top', end: 'bottom top', scrub: 1.2 },
+      });
+      gsap.to('.cinematic-hero-book', {
+        y: -35,
+        rotateY: 18,
+        rotateZ: -4,
+        scale: 1.08,
+        scrollTrigger: { trigger: '.cinematic-hero', start: 'top top', end: 'bottom top', scrub: 1.4 },
+      });
+      gsap.utils.toArray('.story-beat').forEach((beat, index) => {
+        gsap.fromTo(beat,
+          { opacity: 0.15, y: 90, scale: 0.94 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: beat, start: 'top 88%', end: 'top 38%', scrub: 1 },
+            delay: index * 0.02,
+          },
+        );
+      });
+      gsap.to('.library-drift', {
+        x: '-18%',
+        scrollTrigger: { trigger: '.library-drift-wrap', start: 'top bottom', end: 'bottom top', scrub: 1.4 },
+      });
+    }, rootRef);
+    return () => context.revert();
+  }, [featured.length]);
+
   return (
-    <>
-      <section className="relative isolate overflow-hidden">
+    <div ref={rootRef}>
+      <section className="cinematic-hero relative isolate min-h-[calc(100vh-4.6rem)] overflow-hidden">
         <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_75%_35%,rgba(167,139,250,.16),transparent_28%),radial-gradient(circle_at_12%_85%,rgba(212,175,55,.08),transparent_22%)]" />
         <motion.div className="absolute right-[8%] top-20 -z-10 size-72 rounded-full border border-accent/10" animate={{ rotate: 360 }} transition={{ duration: 42, repeat: Infinity, ease: 'linear' }} />
         <div className="page-shell grid min-h-[calc(100vh-4.6rem)] items-center gap-12 py-16 lg:grid-cols-[1.05fr_.95fr]">
-          <motion.div initial={{ opacity: 0, x: -28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.75 }}>
+          <motion.div className="cinematic-hero-copy" initial={{ opacity: 0, x: -28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.75 }}>
             <p className="eyebrow mb-6 flex items-center gap-3"><span className="gold-rule" /> INTERNATIONAL EDITIONS · CURATED STORIES</p>
             <h1 className="font-display max-w-3xl text-6xl leading-[.94] tracking-[-0.055em] text-copy sm:text-7xl lg:text-[6.5rem]">
-              Discover. <span className="text-accent">Read.</span><br />Experience.
+              Every Book Opens <span className="text-accent">Another Universe.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-muted sm:text-lg">
               Enter an extraordinary world of ideas, imagination and beautifully bound editions—chosen for readers everywhere.
@@ -47,7 +88,7 @@ export default function Home() {
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, scale: 0.92, rotate: 2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.85, delay: 0.12 }} className="relative mx-auto h-[35rem] w-full max-w-[34rem]">
+          <motion.div initial={{ opacity: 0, scale: 0.92, rotate: 2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.85, delay: 0.12 }} className="cinematic-hero-book relative mx-auto h-[35rem] w-full max-w-[34rem] [perspective:1200px]">
             <div className="absolute inset-[12%] rounded-full border border-gold/15" />
             <div className="absolute inset-[22%] rounded-full border border-accent/20" />
             {featured.slice(0, 3).map((book, index) => (
@@ -60,14 +101,35 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="relative overflow-hidden border-y border-white/[0.07] bg-[#090a11] py-24 sm:py-32">
+        <div className="page-shell">
+          <p className="eyebrow mb-5">SECTION 03 · THE JOURNEY</p>
+          <h2 className="font-display max-w-4xl text-5xl leading-[1] text-copy sm:text-7xl">Six steps into a different world.</h2>
+          <div className="mt-16 grid gap-px overflow-hidden rounded-[2rem] border border-white/[0.08] bg-white/[0.08] md:grid-cols-2 lg:grid-cols-3">
+            {featured.slice(0, 6).map((book, index) => (
+              <article className="story-beat group relative min-h-[29rem] overflow-hidden bg-[#0d0f18] p-6" key={book.slug}>
+                <span className="text-xs text-gold">0{index + 1}</span>
+                <div className="mx-auto mt-6 h-[17rem] w-[11rem] [perspective:900px]">
+                  <img src={book.coverImage} alt={book.title} loading="lazy" className="h-full w-full rounded-lg object-cover shadow-[18px_28px_55px_rgba(0,0,0,.45)] transition-transform duration-700 group-hover:rotate-y-[-8deg] group-hover:rotate-z-[-2deg] group-hover:scale-105" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = `https://placehold.co/600x850/171a27/a78bfa?text=${encodeURIComponent(book.title)}`; }} />
+                </div>
+                <h3 className="mt-6 font-display text-2xl text-copy">{book.title}</h3>
+                <p className="mt-2 text-xs uppercase tracking-[0.12em] text-accent">{book.category} · {book.author}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="border-y border-white/[0.07] bg-white/[0.018]">
         <div className="page-shell py-12">
           <div className="mb-8 flex items-end justify-between gap-4">
             <div><p className="eyebrow mb-3">CURATED FOR YOU</p><h2 className="font-display text-4xl text-copy">Trending this week</h2></div>
             <Link className="text-sm text-accent" to="/shop">View all →</Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="library-drift-wrap overflow-hidden">
+          <div className="library-drift grid w-[118%] grid-cols-6 gap-3">
             {featured.slice(0, 6).map((book, index) => <BookCard key={book.slug} book={book} index={index} />)}
+          </div>
           </div>
         </div>
       </section>
@@ -99,6 +161,16 @@ export default function Home() {
           </form>
         </div>
       </section>
-    </>
+      <section className="relative isolate min-h-[70vh] overflow-hidden border-t border-white/[0.07]">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(167,139,250,.16),transparent_28%),linear-gradient(180deg,#090a11,#05060b)]" />
+        <div className="page-shell flex min-h-[70vh] items-center justify-center text-center">
+          <div>
+            <p className="eyebrow mb-7">THE FINAL EXPERIENCE</p>
+            <h2 className="font-display text-6xl leading-[.92] text-copy sm:text-8xl">One Book.<br /><span className="text-gold">Infinite Worlds.</span></h2>
+            <Button to="/shop" className="mt-10 !px-8 !py-4">Explore the library <span>↗</span></Button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

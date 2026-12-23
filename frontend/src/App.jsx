@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import Layout from './components/Layout.jsx';
+import CinematicIntro from './components/CinematicIntro.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
 import Checkout from './pages/Checkout.jsx';
 import Account from './pages/Account.jsx';
@@ -68,10 +70,29 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+  const [introComplete, setIntroComplete] = useState(
+    () => sessionStorage.getItem('booknex-intro') === 'seen',
+  );
+
+  useEffect(() => {
+    if (!introComplete) document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, [introComplete]);
+
   return (
-    <Layout>
-      <ScrollToTop />
-      <AnimatedRoutes />
-    </Layout>
+    <>
+      {!introComplete && (
+        <CinematicIntro onComplete={() => {
+          document.body.style.overflow = '';
+          setIntroComplete(true);
+        }} />
+      )}
+      {introComplete && (
+        <Layout>
+          <ScrollToTop />
+          <AnimatedRoutes />
+        </Layout>
+      )}
+    </>
   );
 }

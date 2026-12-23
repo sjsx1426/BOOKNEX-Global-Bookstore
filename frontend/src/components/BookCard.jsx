@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext.jsx';
+import { useSound } from '../context/SoundContext.jsx';
 
 export default function BookCard({ book, index = 0 }) {
   const { addToCart, toggleWishlist, wishlist } = useStore();
+  const { play } = useSound();
   const price = book.discountPrice || book.price;
   const wished = wishlist.includes(book.slug);
 
@@ -13,6 +15,7 @@ export default function BookCard({ book, index = 0 }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.24) }}
+      onMouseEnter={() => play('hover')}
       className="group soft-border relative overflow-hidden rounded-[1.35rem] bg-card/75 p-3 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/35 hover:shadow-[0_24px_70px_rgba(0,0,0,.38)]"
     >
       <Link to={`/books/${book.slug}`} className="relative block aspect-[0.72] overflow-hidden rounded-[1rem] bg-surface">
@@ -33,7 +36,7 @@ export default function BookCard({ book, index = 0 }) {
 
       <button
         type="button"
-        onClick={() => toggleWishlist(book)}
+        onClick={() => { toggleWishlist(book); play('wishlist'); }}
         aria-label={wished ? `Remove ${book.title} from wishlist` : `Add ${book.title} to wishlist`}
         className={`absolute right-5 top-5 grid size-9 place-items-center rounded-full border backdrop-blur transition-colors ${wished ? 'border-gold/50 bg-gold text-background' : 'border-white/15 bg-background/80 text-copy hover:border-gold/50 hover:text-gold'}`}
       >
@@ -54,7 +57,7 @@ export default function BookCard({ book, index = 0 }) {
             {book.discountPrice && <span className="mr-2 text-xs text-muted line-through">${book.price.toFixed(2)}</span>}
             <span className="font-display text-xl text-copy">${Number(price).toFixed(2)}</span>
           </div>
-          <button type="button" onClick={() => addToCart(book)} className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-lg font-bold text-background transition-transform hover:scale-105 active:scale-95" aria-label={`Add ${book.title} to cart`}>
+          <button type="button" onClick={() => { addToCart(book); play('cart'); }} className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-lg font-bold text-background transition-transform hover:scale-105 active:scale-95" aria-label={`Add ${book.title} to cart`}>
             +
           </button>
         </div>

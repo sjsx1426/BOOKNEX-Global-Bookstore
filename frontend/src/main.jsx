@@ -4,15 +4,18 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { StoreProvider } from './context/StoreContext.jsx';
+import { SoundProvider } from './context/SoundContext.jsx';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
       <BrowserRouter>
-        <StoreProvider>
-          <App />
-        </StoreProvider>
+        <SoundProvider>
+          <StoreProvider>
+            <App />
+          </StoreProvider>
+        </SoundProvider>
       </BrowserRouter>
     </ErrorBoundary>
   </React.StrictMode>,
