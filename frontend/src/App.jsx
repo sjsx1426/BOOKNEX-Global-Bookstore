@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Layout from './components/Layout.jsx';
 import CinematicIntro from './components/CinematicIntro.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
+import WavesBackground from './components/WavesBackground.jsx';
 import Checkout from './pages/Checkout.jsx';
 import Account from './pages/Account.jsx';
 import OrderConfirmation from './pages/OrderConfirmation.jsx';
@@ -81,6 +82,7 @@ export default function App() {
 
   return (
     <>
+      <WavesBackground />
       {!introComplete && (
         <CinematicIntro onComplete={() => {
           document.body.style.overflow = '';

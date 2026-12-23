@@ -42,13 +42,38 @@ body {
 
 body::before {
   position: fixed;
-  z-index: -1;
+  z-index: -30;
   inset: 0;
   background:
     radial-gradient(ellipse at 12% 8%, rgb(167 139 250 / 7%), transparent 37rem),
     radial-gradient(ellipse at 88% 28%, rgb(212 175 55 / 4%), transparent 32rem);
   content: "";
   pointer-events: none;
+}
+
+#booknex-waves {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 72% 18%, rgba(167, 139, 250, .12), transparent 32rem),
+    radial-gradient(circle at 18% 82%, rgba(212, 175, 55, .06), transparent 28rem),
+    #08090f;
+  pointer-events: none;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+#booknex-waves canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: .88;
 }
 
 button,
