@@ -14,12 +14,11 @@ export default function CinematicIntro({ onComplete }) {
   function enter(withSound) {
     if (withSound) {
       enable();
-      window.setTimeout(() => play('transition'), 60);
+      window.setTimeout(() => play('transition', true), 60);
     } else {
       disable();
     }
     sessionStorage.setItem('booknex-intro', 'seen');
-    play('transition');
     setVisible(false);
     window.setTimeout(onComplete, 850);
   }

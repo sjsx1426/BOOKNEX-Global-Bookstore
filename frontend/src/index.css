@@ -194,6 +194,23 @@ button {
   background: rgba(8,9,15,.72);
 }
 
+.ly-navbar-grid {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) auto minmax(13rem, 1fr);
+}
+
+.ly-navbar-grid > a:first-child {
+  justify-self: start;
+}
+
+.ly-navbar-grid > div:nth-of-type(1) {
+  justify-self: center;
+}
+
+.ly-navbar-grid > div:nth-of-type(2) {
+  justify-self: end;
+}
+
 .ly-header::after {
   position: absolute;
   right: 0;
@@ -411,6 +428,15 @@ button {
 }
 
 @media (max-width: 899px) {
+  .ly-navbar-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ly-navbar-grid > a:first-child {
+    min-width: 0;
+  }
+
   .journey-section {
     min-height: auto;
   }

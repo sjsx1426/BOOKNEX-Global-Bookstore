@@ -7,6 +7,7 @@ export function SoundProvider({ children }) {
   const [volume, setVolume] = useState(() => Number(localStorage.getItem('booknex-volume')) || 0.28);
   const contextRef = useRef(null);
   const lastScrollTone = useRef(0);
+  const lastHoverTone = useRef(0);
 
   useEffect(() => {
     localStorage.setItem('booknex-sound', enabled ? 'on' : 'off');
@@ -26,8 +27,8 @@ export function SoundProvider({ children }) {
     return contextRef.current;
   }
 
-  function tone(frequency = 440, duration = 0.08, gain = 0.08) {
-    if (!enabled) return;
+  function tone(frequency = 440, duration = 0.08, gain = 0.08, force = false) {
+    if (!enabled && !force) return;
     const context = getContext();
     if (!context) return;
     const oscillator = context.createOscillator();
@@ -43,7 +44,7 @@ export function SoundProvider({ children }) {
     oscillator.stop(context.currentTime + duration + 0.02);
   }
 
-  function play(kind = 'click') {
+  function play(kind = 'click', force = false) {
     const sounds = {
       click: [520, 0.055, 0.05],
       hover: [330, 0.045, 0.025],
@@ -53,7 +54,15 @@ export function SoundProvider({ children }) {
       modal: [390, 0.14, 0.06],
       scroll: [210, 0.08, 0.018],
     };
-    tone(...(sounds[kind] || sounds.click));
+    if (!enabled && !force) return;
+    tone(...(sounds[kind] || sounds.click), force);
+  }
+
+  function hoverTone() {
+    const now = Date.now();
+    if (now - lastHoverTone.current < 220) return;
+    lastHoverTone.current = now;
+    play('hover');
   }
 
   function scrollTone() {
@@ -73,7 +82,7 @@ export function SoundProvider({ children }) {
   }
 
   return (
-    <SoundContext.Provider value={{ enabled, volume, setVolume, enable, disable, play, scrollTone }}>
+    <SoundContext.Provider value={{ enabled, volume, setVolume, enable, disable, play, hoverTone, scrollTone }}>
       {children}
     </SoundContext.Provider>
   );

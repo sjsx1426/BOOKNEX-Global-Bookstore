@@ -19,7 +19,7 @@ export default function Navbar() {
 
   return (
     <header className="ly-header sticky top-0 z-40 border-b border-white/[0.07] bg-background/85 backdrop-blur-xl">
-      <nav className="page-shell flex min-h-[4.6rem] items-center justify-between gap-6" aria-label="Main navigation">
+      <nav className="page-shell ly-navbar-grid min-h-[4.6rem] items-center gap-6" aria-label="Main navigation">
         <Link className="flex shrink-0 items-center gap-2.5" to="/" onClick={closeMenu} aria-label="BOOKNEX home">
           <Logo />
         </Link>

@@ -5,7 +5,7 @@ import { useSound } from '../context/SoundContext.jsx';
 
 export default function BookCard({ book, index = 0 }) {
   const { addToCart, toggleWishlist, wishlist } = useStore();
-  const { play } = useSound();
+  const { hoverTone, play } = useSound();
   const price = book.discountPrice || book.price;
   const wished = wishlist.includes(book.slug);
   function moveCover(event) {
@@ -28,7 +28,7 @@ export default function BookCard({ book, index = 0 }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.24) }}
-      onMouseEnter={() => play('hover')}
+      onMouseEnter={hoverTone}
       className="cinematic-card group soft-border relative overflow-hidden rounded-[1.35rem] bg-card/75 p-3 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/35 hover:shadow-[0_24px_70px_rgba(0,0,0,.38)]"
       onMouseMove={moveCover}
       onMouseLeave={resetCover}
