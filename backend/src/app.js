@@ -3,13 +3,14 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import apiRouter from './routes/index.js';
+import { getEnv } from './config/env.js';
 
 const app = express();
-const frontendOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+const { frontendUrl } = getEnv();
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: frontendOrigin, credentials: true }));
+app.use(cors({ origin: frontendUrl, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', rateLimit({
   windowMs: 15 * 60 * 1000,

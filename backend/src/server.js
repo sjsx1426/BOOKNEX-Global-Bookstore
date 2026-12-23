@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import app from './app.js';
+import { getEnv } from './config/env.js';
 
-const port = Number(process.env.PORT) || 4000;
+const { port } = getEnv();
 const server = app.listen(port, () => {
   console.info(`BOOKNEX API listening on http://localhost:${port}`);
 });
