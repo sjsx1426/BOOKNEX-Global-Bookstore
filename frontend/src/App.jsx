@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
+import ScrollToTop from './components/ScrollToTop.jsx';
 import {
   About,
   AdminDashboard,
@@ -53,6 +54,7 @@ function AnimatedRoutes() {
 export default function App() {
   return (
     <Layout>
+      <ScrollToTop />
       <AnimatedRoutes />
     </Layout>
   );
