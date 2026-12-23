@@ -31,11 +31,11 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait">
       <motion.div
         key={location.pathname}
-        className="flex flex-1 flex-col"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.24, ease: 'easeOut' }}
+        className="page-cinematic-enter flex flex-1 flex-col"
+        initial={{ opacity: 0, y: 14, clipPath: 'inset(0 0 8% 0)' }}
+        animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
+        exit={{ opacity: 0, y: -10, filter: 'blur(8px)', clipPath: 'inset(8% 0 0 0)' }}
+        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
       >
         <Routes location={location}>
           <Route path="/" element={<Home />} />

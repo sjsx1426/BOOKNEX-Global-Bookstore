@@ -8,6 +8,19 @@ export default function BookCard({ book, index = 0 }) {
   const { play } = useSound();
   const price = book.discountPrice || book.price;
   const wished = wishlist.includes(book.slug);
+  function moveCover(event) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty('--card-rx', `${y * -8}deg`);
+    event.currentTarget.style.setProperty('--card-ry', `${x * 10}deg`);
+  }
+
+  function resetCover(event) {
+    event.currentTarget.style.setProperty('--card-rx', '0deg');
+    event.currentTarget.style.setProperty('--card-ry', '0deg');
+  }
 
   return (
     <motion.article
@@ -16,9 +29,11 @@ export default function BookCard({ book, index = 0 }) {
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.24) }}
       onMouseEnter={() => play('hover')}
-      className="group soft-border relative overflow-hidden rounded-[1.35rem] bg-card/75 p-3 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/35 hover:shadow-[0_24px_70px_rgba(0,0,0,.38)]"
+      className="cinematic-card group soft-border relative overflow-hidden rounded-[1.35rem] bg-card/75 p-3 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-accent/35 hover:shadow-[0_24px_70px_rgba(0,0,0,.38)]"
+      onMouseMove={moveCover}
+      onMouseLeave={resetCover}
     >
-      <Link to={`/books/${book.slug}`} className="relative block aspect-[0.72] overflow-hidden rounded-[1rem] bg-surface">
+      <Link to={`/books/${book.slug}`} className="cinematic-card-cover relative block aspect-[0.72] overflow-hidden rounded-[1rem] bg-surface">
         <img
           src={book.coverImage}
           alt={`Cover of ${book.title}`}

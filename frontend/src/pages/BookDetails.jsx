@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useStore } from '../context/StoreContext.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
 import { api } from '../services/api.js';
+import useRevealAnimations from '../hooks/useRevealAnimations.js';
 
 export default function BookDetails() {
   const { slug } = useParams();
+  const rootRef = useRef(null);
   const [book, setBook] = useState(null);
   const [preview, setPreview] = useState(false);
   const [page, setPage] = useState(1);
@@ -18,14 +20,15 @@ export default function BookDetails() {
   useEffect(() => {
     api.book(slug).then(setBook).catch(() => setBook(null));
   }, [slug]);
+  useRevealAnimations(rootRef, [slug, Boolean(book)]);
 
   if (!book) return <section className="page-shell py-24"><p className="text-muted">Loading edition…</p></section>;
   const wished = wishlist.includes(book.slug);
 
   return (
-    <section className="page-shell py-12 sm:py-16">
+    <section ref={rootRef} className="page-shell py-12 sm:py-16">
       <div className="grid gap-10 lg:grid-cols-[.72fr_1.28fr]">
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="mx-auto w-full max-w-md">
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="detail-cover-cinematic mx-auto w-full max-w-md">
           <div className="soft-border rounded-[1.8rem] bg-card/70 p-5">
             <img src={book.coverImage} alt={`Cover of ${book.title}`} className="aspect-[.72] w-full rounded-xl object-cover shadow-[18px_28px_60px_rgba(0,0,0,.45)]" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = `https://placehold.co/600x850/171a27/a78bfa?text=${encodeURIComponent(book.title)}`; }} />
           </div>
