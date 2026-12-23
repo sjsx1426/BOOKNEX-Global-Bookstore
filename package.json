@@ -1,0 +1,11 @@
+{
+  "name": "booknex-global-bookstore",
+  "private": true,
+  "scripts": {
+    "frontend": "npm.cmd --prefix frontend run dev",
+    "backend": "npm.cmd --prefix backend run dev",
+    "build:frontend": "npm.cmd --prefix frontend run build",
+    "validate:backend": "npm.cmd --prefix backend run db:validate",
+    "generate:prisma": "npm.cmd --prefix backend run db:generate"
+  }
+}
