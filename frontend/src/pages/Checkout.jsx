@@ -49,7 +49,7 @@ export default function Checkout() {
   }
 
   return (
-    <section className="page-shell py-16 sm:py-20">
+    <section className="ly-checkout-page page-shell py-16 sm:py-20">
       <PageIntro eyebrow="SECURE CHECKOUT" title="Complete your collection." />
       <form onSubmit={submit} className="mt-10 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="rounded-2xl border border-white/[0.08] bg-card/60 p-6">

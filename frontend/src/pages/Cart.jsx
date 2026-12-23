@@ -19,7 +19,7 @@ export default function Cart() {
   const subtotal = cart.reduce((sum, item) => sum + (books[item.slug] ? (books[item.slug].discountPrice || books[item.slug].price) * item.quantity : 0), 0);
 
   return (
-    <section className="page-shell py-16 sm:py-20">
+    <section className="ly-cart-page page-shell py-16 sm:py-20">
       <PageIntro eyebrow="YOUR BAG" title="A good story, almost yours." description="Review your selected editions before checkout." />
       {cart.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-white/[0.08] bg-card/60 py-16 text-center"><p className="font-display text-3xl text-copy">Your bag is empty.</p><Link className="mt-6 inline-block rounded-full bg-accent px-6 py-3 text-sm font-bold text-background" to="/shop">Explore the collection</Link></div>

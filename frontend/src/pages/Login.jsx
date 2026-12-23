@@ -30,8 +30,8 @@ export default function Login() {
   }
 
   return (
-    <section className="page-shell flex min-h-[calc(100vh-8rem)] items-center justify-center py-12">
-      <div className="soft-border grid w-full max-w-4xl overflow-hidden rounded-[2rem] bg-card/70 lg:grid-cols-[.9fr_1.1fr]">
+    <section className="ly-auth-page page-shell flex min-h-[calc(100vh-8rem)] items-center justify-center py-12">
+      <div className="ly-auth-panel soft-border grid w-full max-w-4xl overflow-hidden rounded-[2rem] bg-card/70 lg:grid-cols-[.9fr_1.1fr]">
         <div className="relative hidden overflow-hidden bg-[radial-gradient(circle_at_50%_25%,rgba(167,139,250,.2),transparent_28%),linear-gradient(145deg,#171a27,#090a11)] p-8 lg:flex lg:flex-col lg:justify-between">
           <Logo />
           <p className="font-display text-4xl leading-tight text-copy">Your next chapter is waiting.</p>
