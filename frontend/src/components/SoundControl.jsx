@@ -4,7 +4,7 @@ export default function SoundControl() {
   const { enabled, enable, disable, volume, setVolume } = useSound();
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-white/10 bg-[#0b0c12]/85 p-2 pl-3 shadow-[0_16px_50px_rgba(0,0,0,.35)] backdrop-blur-xl">
+    <div className="sound-control fixed bottom-5 right-5 z-[70] flex items-center gap-2 rounded-full border border-white/10 bg-[#0b0c12]/95 p-2 pl-3 shadow-[0_16px_50px_rgba(0,0,0,.35)] backdrop-blur-xl">
       <button
         type="button"
         onClick={() => enabled ? disable() : enable()}

@@ -6,8 +6,10 @@ export function SoundProvider({ children }) {
   const [enabled, setEnabled] = useState(() => localStorage.getItem('booknex-sound') === 'on');
   const [volume, setVolume] = useState(() => Number(localStorage.getItem('booknex-volume')) || 0.28);
   const contextRef = useRef(null);
+  const masterGainRef = useRef(null);
   const lastScrollTone = useRef(0);
   const lastHoverTone = useRef(0);
+  const lastSectionRef = useRef('');
 
   useEffect(() => {
     localStorage.setItem('booknex-sound', enabled ? 'on' : 'off');
@@ -22,10 +24,21 @@ export function SoundProvider({ children }) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return null;
       contextRef.current = new AudioContext();
+      masterGainRef.current = contextRef.current.createGain();
+      masterGainRef.current.gain.setValueAtTime(volume, contextRef.current.currentTime);
+      masterGainRef.current.connect(contextRef.current.destination);
     }
-    if (contextRef.current.state === 'suspended') contextRef.current.resume();
+    if (contextRef.current.state === 'suspended') {
+      contextRef.current.resume().catch(() => {});
+    }
     return contextRef.current;
   }
+
+  useEffect(() => {
+    if (masterGainRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(volume, masterGainRef.current.context.currentTime, 0.02);
+    }
+  }, [volume]);
 
   function tone(frequency = 440, duration = 0.08, gain = 0.08, force = false) {
     if (!enabled && !force) return;
@@ -39,7 +52,7 @@ export function SoundProvider({ children }) {
     envelope.gain.setValueAtTime(0.0001, context.currentTime);
     envelope.gain.exponentialRampToValueAtTime(gain * volume, context.currentTime + 0.012);
     envelope.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
-    oscillator.connect(envelope).connect(context.destination);
+    oscillator.connect(envelope).connect(masterGainRef.current || context.destination);
     oscillator.start();
     oscillator.stop(context.currentTime + duration + 0.02);
   }
@@ -72,17 +85,30 @@ export function SoundProvider({ children }) {
     play('scroll');
   }
 
-  function enable() {
+  function sectionTone(sectionId) {
+    if (!sectionId || sectionId === lastSectionRef.current) return;
+    lastSectionRef.current = sectionId;
+    play('transition');
+  }
+
+  async function enable() {
     setEnabled(true);
-    getContext();
+    const context = getContext();
+    if (context?.resume) await context.resume();
+    if (masterGainRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(volume, masterGainRef.current.context.currentTime, 0.02);
+    }
   }
 
   function disable() {
     setEnabled(false);
+    if (masterGainRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(0.0001, masterGainRef.current.context.currentTime, 0.015);
+    }
   }
 
   return (
-    <SoundContext.Provider value={{ enabled, volume, setVolume, enable, disable, play, hoverTone, scrollTone }}>
+    <SoundContext.Provider value={{ enabled, volume, setVolume, enable, disable, play, hoverTone, scrollTone, sectionTone }}>
       {children}
     </SoundContext.Provider>
   );

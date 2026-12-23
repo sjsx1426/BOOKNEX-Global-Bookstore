@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useStore } from '../context/StoreContext.jsx';
 import Logo from './Logo.jsx';
+import { useSound } from '../context/SoundContext.jsx';
 
 const links = [
   { to: '/shop', label: 'Shop' },
@@ -12,6 +13,7 @@ const links = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { cart, wishlist, user, logout } = useStore();
+  const { enabled, enable, disable, play } = useSound();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -37,11 +39,11 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
-          <Link className="relative text-sm text-muted transition-colors hover:text-copy" to="/wishlist">
+          <Link onClick={() => play('click')} className="relative text-sm text-muted transition-colors hover:text-copy" to="/wishlist">
             Wishlist
             {wishlist.length > 0 && <span className="absolute -right-3 -top-2 grid size-4 place-items-center rounded-full bg-gold text-[0.55rem] font-bold text-background">{wishlist.length}</span>}
           </Link>
-          <Link className="relative text-sm text-muted transition-colors hover:text-copy" to="/cart">
+          <Link onClick={() => play('click')} className="relative text-sm text-muted transition-colors hover:text-copy" to="/cart">
             Bag
             {cart.length > 0 && <span className="absolute -right-3 -top-2 grid size-4 place-items-center rounded-full bg-accent text-[0.55rem] font-bold text-background">{cart.reduce((sum, item) => sum + item.quantity, 0)}</span>}
           </Link>
@@ -52,6 +54,15 @@ export default function Navbar() {
           ) : (
             <Link className="rounded-full border border-white/15 px-4 py-2 text-sm text-copy transition-colors hover:border-accent/50 hover:text-accent" to="/login">Sign in</Link>
           )}
+          <button
+            type="button"
+            onClick={() => enabled ? disable() : enable()}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-gold transition-colors hover:border-gold/40"
+            aria-label={enabled ? 'Mute sound effects' : 'Enable sound effects'}
+            title={enabled ? 'Sound on' : 'Sound off'}
+          >
+            {enabled ? '◉' : '○'}
+          </button>
         </div>
 
         <button

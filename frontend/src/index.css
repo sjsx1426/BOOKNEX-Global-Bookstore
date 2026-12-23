@@ -31,6 +31,8 @@
 
 html {
   min-width: 320px;
+  max-width: 100%;
+  overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
@@ -38,6 +40,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body::before {
@@ -108,7 +112,7 @@ button {
 }
 
 .page-shell {
-  width: min(100% - 3rem, 76rem);
+  width: min(100% - 3rem, 77.5rem);
   margin-inline: auto;
 }
 
@@ -475,6 +479,12 @@ button {
     linear-gradient(145deg, rgba(8, 9, 15, .74), rgba(11, 10, 21, .88) 65%, rgba(8, 9, 15, .94));
 }
 
+.ly-hero .page-shell {
+  max-width: 77.5rem;
+  padding-bottom: 9rem;
+  box-sizing: border-box;
+}
+
 .ly-hero-parallax {
   background:
     radial-gradient(circle at 78% 44%, rgba(167, 139, 250, .16), transparent 16rem),
@@ -806,7 +816,8 @@ button {
 }
 
 .ly-drift-window {
-  margin-left: max(1.5rem, calc((100vw - 76rem) / 2));
+  width: min(calc(100% - 3rem), 77.5rem);
+  margin-inline: auto;
   overflow: hidden;
 }
 
