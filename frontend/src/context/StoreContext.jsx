@@ -1,0 +1,67 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { api } from '../services/api.js';
+
+const StoreContext = createContext(null);
+
+export function StoreProvider({ children }) {
+  const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem('booknex-cart') || '[]'));
+  const [wishlist, setWishlist] = useState(() => JSON.parse(localStorage.getItem('booknex-wishlist') || '[]'));
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('booknex-user') || 'null'));
+
+  useEffect(() => localStorage.setItem('booknex-cart', JSON.stringify(cart)), [cart]);
+  useEffect(() => localStorage.setItem('booknex-wishlist', JSON.stringify(wishlist)), [wishlist]);
+  useEffect(() => localStorage.setItem('booknex-user', JSON.stringify(user)), [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    api.cart().then(({ items }) => setCart(items)).catch(() => {});
+    api.wishlist().then(({ items }) => setWishlist(items)).catch(() => {});
+  }, [Boolean(user)]);
+
+  function saveCart(items) {
+    setCart(items);
+    if (user) api.saveCart(items).catch(() => {});
+  }
+
+  function addToCart(book) {
+    const existing = cart.find((item) => item.slug === book.slug);
+    saveCart(existing
+      ? cart.map((item) => item.slug === book.slug ? { ...item, quantity: item.quantity + 1 } : item)
+      : [...cart, { slug: book.slug, quantity: 1 }]);
+  }
+
+  function updateCart(slug, quantity) {
+    saveCart(quantity < 1
+      ? cart.filter((item) => item.slug !== slug)
+      : cart.map((item) => item.slug === slug ? { ...item, quantity } : item));
+  }
+
+  function toggleWishlist(book) {
+    const exists = wishlist.includes(book.slug);
+    const next = exists ? wishlist.filter((slug) => slug !== book.slug) : [...wishlist, book.slug];
+    setWishlist(next);
+    if (user) api.saveWishlist(next).catch(() => {});
+  }
+
+  function loginSession(nextUser, token) {
+    localStorage.setItem('booknex-token', token);
+    setUser(nextUser);
+  }
+
+  function logout() {
+    localStorage.removeItem('booknex-token');
+    setUser(null);
+  }
+
+  const value = useMemo(() => ({
+    cart, wishlist, user, addToCart, updateCart, toggleWishlist, saveCart, loginSession, logout,
+  }), [cart, wishlist, user]);
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const context = useContext(StoreContext);
+  if (!context) throw new Error('useStore must be used inside StoreProvider');
+  return context;
+}

@@ -38,6 +38,19 @@ Set `DATABASE_URL` in `backend/.env` to a MySQL connection string, then use
 `npm.cmd run db:validate` to validate the Prisma schema or `npm.cmd run db:generate` to
 generate the Prisma client. No database connection is required to start the API.
 
+To prepare a local MySQL database:
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+# Set DATABASE_URL to a real local MySQL connection
+npm.cmd run db:push
+npm.cmd run db:seed
+```
+
+The 50-product seed is shared by the API and includes category, author, ISBN,
+cover, price, discount, rating, stock, publisher, language, year, and page data.
+
 ## Project layout
 
 - `frontend/` — Vite, React, Tailwind CSS, React Router, and Framer Motion.

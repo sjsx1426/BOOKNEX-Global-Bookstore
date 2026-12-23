@@ -26,4 +26,6 @@ Set `DATABASE_URL` in `.env`, then validate or generate the Prisma client:
 ```powershell
 npm.cmd run db:validate
 npm.cmd run db:generate
+npm.cmd run db:push
+npm.cmd run db:seed
 ```

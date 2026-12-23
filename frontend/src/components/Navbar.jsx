@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useStore } from '../context/StoreContext.jsx';
+import Logo from './Logo.jsx';
 
 const links = [
   { to: '/shop', label: 'Shop' },
@@ -9,6 +11,7 @@ const links = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { cart, wishlist, user, logout } = useStore();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -18,8 +21,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-background/85 backdrop-blur-xl">
       <nav className="page-shell flex min-h-[4.6rem] items-center justify-between gap-6" aria-label="Main navigation">
         <Link className="flex shrink-0 items-center gap-2.5" to="/" onClick={closeMenu} aria-label="BOOKNEX home">
-          <span className="grid size-8 place-items-center rounded-lg border border-accent/30 bg-accent/[0.09] text-sm text-accent">B</span>
-          <span className="text-[0.95rem] font-semibold tracking-[0.19em]">BOOKNEX</span>
+          <Logo />
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
@@ -35,11 +37,21 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
-          <Link className="text-sm text-muted transition-colors hover:text-copy" to="/wishlist">Wishlist</Link>
-          <Link className="text-sm text-muted transition-colors hover:text-copy" to="/cart">Bag</Link>
-          <Link className="rounded-full border border-white/15 px-4 py-2 text-sm text-copy transition-colors hover:border-accent/50 hover:text-accent" to="/login">
-            Sign in
+          <Link className="relative text-sm text-muted transition-colors hover:text-copy" to="/wishlist">
+            Wishlist
+            {wishlist.length > 0 && <span className="absolute -right-3 -top-2 grid size-4 place-items-center rounded-full bg-gold text-[0.55rem] font-bold text-background">{wishlist.length}</span>}
           </Link>
+          <Link className="relative text-sm text-muted transition-colors hover:text-copy" to="/cart">
+            Bag
+            {cart.length > 0 && <span className="absolute -right-3 -top-2 grid size-4 place-items-center rounded-full bg-accent text-[0.55rem] font-bold text-background">{cart.reduce((sum, item) => sum + item.quantity, 0)}</span>}
+          </Link>
+          {user ? (
+            <button type="button" onClick={logout} className="rounded-full border border-white/15 px-4 py-2 text-sm text-copy transition-colors hover:border-accent/50 hover:text-accent">
+              Sign out
+            </button>
+          ) : (
+            <Link className="rounded-full border border-white/15 px-4 py-2 text-sm text-copy transition-colors hover:border-accent/50 hover:text-accent" to="/login">Sign in</Link>
+          )}
         </div>
 
         <button
