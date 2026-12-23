@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Button from '../components/Button.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 const covers = [
   { title: 'THE ART OF', subtitle: 'SLOW LIVING', note: 'A FIELD GUIDE', style: 'cover-one', position: 'mt-10' },
@@ -22,6 +23,7 @@ function BookCover({ title, subtitle, note, style }) {
 }
 
 export default function Home() {
+  usePageTitle('Stories worth keeping');
   return (
     <>
       <section className="page-shell grid flex-1 items-center gap-14 py-16 sm:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-10 lg:py-24">

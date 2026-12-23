@@ -1,6 +1,8 @@
 import PageIntro from '../components/PageIntro.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 export default function Contact() {
+  usePageTitle('Contact');
   return (
     <section className="page-shell py-16 sm:py-24">
       <PageIntro eyebrow="SAY HELLO" title="The next chapter starts here." description="BOOKNEX is taking shape. We look forward to sharing more about the shop and collection soon." />
