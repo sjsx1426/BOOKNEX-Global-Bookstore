@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 export default function BookDetails() {
   const { slug } = useParams();
+  usePageTitle('Book Details');
 
   return (
     <section className="page-shell py-16 sm:py-24">
