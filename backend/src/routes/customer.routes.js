@@ -15,11 +15,18 @@ router.post('/orders', (req, res, next) => {
     if (!Array.isArray(req.body.items) || !req.body.address) {
       return res.status(400).json({ error: 'Cart items and a shipping address are required.' });
     }
+    if (req.body.payment?.method === 'UPI') {
+      const upiId = String(req.body.payment.upiId || '').trim();
+      if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{2,}$/.test(upiId)) {
+        return res.status(400).json({ error: 'Enter a valid UPI ID.' });
+      }
+    }
     const order = createOrder({
       userId: req.user.sub,
       items: req.body.items,
       address: req.body.address,
       couponCode: req.body.couponCode,
+      payment: req.body.payment,
     });
     return res.status(201).json(order);
   } catch (error) {

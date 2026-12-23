@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageIntro from '../components/PageIntro.jsx';
 import { useStore } from '../context/StoreContext.jsx';
@@ -13,6 +13,8 @@ export default function Checkout() {
   const [coupon, setCoupon] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [upiId, setUpiId] = useState('');
+  const [upiApp, setUpiApp] = useState('UPI');
 
   async function submit(event) {
     event.preventDefault();
@@ -24,10 +26,19 @@ export default function Checkout() {
       setError('Your bag is empty.');
       return;
     }
+    if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{2,}$/.test(upiId.trim())) {
+      setError('Enter a valid UPI ID, for example name@bank.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
-      const order = await api.createOrder({ items: cart, address, couponCode: coupon });
+      const order = await api.createOrder({
+        items: cart,
+        address,
+        couponCode: coupon,
+        payment: { method: 'UPI', provider: upiApp, mode: 'demo', upiId: upiId.trim() },
+      });
       saveCart([]);
       navigate('/order-confirmation', { state: { order } });
     } catch (requestError) {
@@ -51,14 +62,38 @@ export default function Checkout() {
             ))}
             <label className="text-sm text-muted">Country<select value={address.country} onChange={(event) => setAddress({ ...address, country: event.target.value })} className="mt-2 min-h-12 w-full rounded-xl border border-white/10 bg-background/50 px-4 text-copy outline-none focus:border-accent/50"><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="IN">India</option></select></label>
           </div>
-          <h2 className="mt-10 font-display text-2xl text-copy">Development payment</h2>
-          <p className="mt-3 rounded-xl border border-gold/15 bg-gold/[0.05] px-4 py-3 text-sm text-muted">No card is charged. Payment credentials can be configured for a production gateway later.</p>
+          <h2 className="mt-10 font-display text-2xl text-copy">Pay with UPI</h2>
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            {['UPI', 'GPay', 'PhonePe'].map((app) => (
+              <button
+                key={app}
+                type="button"
+                onClick={() => setUpiApp(app)}
+                className={`min-h-12 rounded-xl border px-3 text-sm transition-colors ${upiApp === app ? 'border-accent bg-accent/[0.09] text-accent' : 'border-white/10 text-muted hover:border-white/25 hover:text-copy'}`}
+              >
+                {app}
+              </button>
+            ))}
+          </div>
+          <label className="mt-5 block text-sm text-muted">
+            UPI ID
+            <input
+              value={upiId}
+              onChange={(event) => setUpiId(event.target.value)}
+              placeholder="yourname@bank"
+              autoComplete="off"
+              className="mt-2 min-h-12 w-full rounded-xl border border-white/10 bg-background/50 px-4 text-copy outline-none placeholder:text-muted/60 focus:border-accent/50"
+            />
+          </label>
+          <p className="mt-3 rounded-xl border border-gold/15 bg-gold/[0.05] px-4 py-3 text-xs leading-5 text-muted">
+            Demo UPI mode. No money is transferred and no real UPI credentials are collected or stored.
+          </p>
         </div>
         <aside className="h-fit rounded-2xl border border-gold/15 bg-surface p-6">
           <h2 className="font-display text-2xl text-copy">Coupon</h2>
           <input value={coupon} onChange={(event) => setCoupon(event.target.value.toUpperCase())} placeholder="BOOKNEX10" className="mt-4 min-h-12 w-full rounded-xl border border-white/10 bg-background/50 px-4 text-sm text-copy uppercase" />
           {error && <p className="mt-4 text-sm text-red-200">{error}</p>}
-          <button disabled={busy} type="submit" className="mt-6 min-h-12 w-full rounded-full bg-accent text-sm font-bold text-background disabled:opacity-60">{busy ? 'Creating order…' : 'Place development order'}</button>
+          <button disabled={busy} type="submit" className="mt-6 min-h-12 w-full rounded-full bg-accent text-sm font-bold text-background disabled:opacity-60">{busy ? 'Creating order…' : `Pay demo via ${upiApp}`}</button>
         </aside>
       </form>
     </section>

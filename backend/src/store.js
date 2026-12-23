@@ -110,7 +110,7 @@ export function setWishlist(userId, items) {
   return getWishlist(userId);
 }
 
-export function createOrder({ userId, items, address, couponCode }) {
+export function createOrder({ userId, items, address, couponCode, payment }) {
   const normalizedItems = items.map((item) => {
     const book = getBookBySlug(item.slug);
     if (!book) throw Object.assign(new Error('One of the selected books no longer exists.'), { status: 400 });
@@ -132,7 +132,9 @@ export function createOrder({ userId, items, address, couponCode }) {
     discount: Number(discount.toFixed(2)),
     shipping,
     total,
-    paymentMode: 'Development payment',
+    paymentMode: 'UPI demo',
+    paymentProvider: payment?.provider || 'UPI',
+    paymentStatus: 'DEMO_CONFIRMED',
     createdAt: new Date().toISOString(),
   };
   orders.unshift(order);
