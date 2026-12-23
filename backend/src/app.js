@@ -4,6 +4,8 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import apiRouter from './routes/index.js';
 import { getEnv } from './config/env.js';
+import errorHandler from './middleware/errorHandler.js';
+import notFound from './middleware/notFound.js';
 
 const app = express();
 const { frontendUrl } = getEnv();
@@ -20,13 +22,7 @@ app.use('/api', rateLimit({
 }));
 app.use('/api/v1', apiRouter);
 
-app.use((req, res) => {
-  res.status(404).json({ error: 'Route not found' });
-});
-
-app.use((error, _req, res, _next) => {
-  console.error('Unhandled request error:', error);
-  res.status(500).json({ error: 'Internal server error' });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
