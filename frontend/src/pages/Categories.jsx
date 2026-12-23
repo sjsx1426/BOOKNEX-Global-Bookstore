@@ -1,7 +1,9 @@
 import EmptyState from '../components/EmptyState.jsx';
 import PageIntro from '../components/PageIntro.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 export default function Categories() {
+  usePageTitle('Categories');
   return (
     <section className="page-shell py-16 sm:py-24">
       <PageIntro eyebrow="FOLLOW YOUR CURIOSITY" title="A world of stories." description="Explore by mood, subject or the places a good book can take you." />

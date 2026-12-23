@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import PageIntro from '../components/PageIntro.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 export default function AdminDashboard() {
+  usePageTitle('Admin dashboard');
   return (
     <section className="page-shell py-16 sm:py-24">
       <PageIntro eyebrow="BOOKNEX · ADMIN" title="Store dashboard." description="Store management will be available here when admin authentication and commerce services are implemented." />

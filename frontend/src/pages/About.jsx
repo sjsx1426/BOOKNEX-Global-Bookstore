@@ -1,6 +1,8 @@
 import PageIntro from '../components/PageIntro.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 export default function About() {
+  usePageTitle('Our story');
   return (
     <section className="page-shell py-16 sm:py-24">
       <PageIntro eyebrow="OUR STORY" title={<>A bookshop for <span className="text-accent">the in-between.</span></>} description="For the quiet moment before the first page, the last chapter you don't want to finish, and every place a story takes you." />

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import PageIntro from '../components/PageIntro.jsx';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 export default function AdminLogin() {
+  usePageTitle('Admin sign in');
   return (
     <section className="page-shell flex flex-1 items-center justify-center py-16 sm:py-24">
       <div className="soft-border w-full max-w-lg rounded-2xl bg-card/60 p-7 sm:p-10">
