@@ -56,7 +56,7 @@ export default function Checkout() {
         </div>
         <aside className="h-fit rounded-2xl border border-gold/15 bg-surface p-6">
           <h2 className="font-display text-2xl text-copy">Coupon</h2>
-          <input value={coupon} onChange={(event) => setCoupon(event.target.value.toUpper())} placeholder="BOOKNEX10" className="mt-4 min-h-12 w-full rounded-xl border border-white/10 bg-background/50 px-4 text-sm text-copy uppercase" />
+          <input value={coupon} onChange={(event) => setCoupon(event.target.value.toUpperCase())} placeholder="BOOKNEX10" className="mt-4 min-h-12 w-full rounded-xl border border-white/10 bg-background/50 px-4 text-sm text-copy uppercase" />
           {error && <p className="mt-4 text-sm text-red-200">{error}</p>}
           <button disabled={busy} type="submit" className="mt-6 min-h-12 w-full rounded-full bg-accent text-sm font-bold text-background disabled:opacity-60">{busy ? 'Creating order…' : 'Place development order'}</button>
         </aside>

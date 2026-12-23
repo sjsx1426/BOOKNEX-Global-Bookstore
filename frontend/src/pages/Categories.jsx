@@ -7,7 +7,9 @@ import { api } from '../services/api.js';
 export default function Categories() {
   usePageTitle('Categories');
   const [categories, setCategories] = useState([]);
-  useEffect(() => api.categories().then(({ items }) => setCategories(items)).catch(() => {}), []);
+  useEffect(() => {
+    api.categories().then(({ items }) => setCategories(items)).catch(() => {});
+  }, []);
 
   return (
     <section className="page-shell py-16 sm:py-20">

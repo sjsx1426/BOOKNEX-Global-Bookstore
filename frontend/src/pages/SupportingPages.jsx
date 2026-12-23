@@ -10,7 +10,9 @@ export function SearchResults() {
   const [params] = useSearchParams();
   const query = params.get('q') || '';
   const [books, setBooks] = useState([]);
-  useEffect(() => api.books({ search: query }).then(({ items }) => setBooks(items)).catch(() => setBooks([])), [query]);
+  useEffect(() => {
+    api.books({ search: query }).then(({ items }) => setBooks(items)).catch(() => setBooks([]));
+  }, [query]);
   return <section className="page-shell py-16"><PageIntro eyebrow="SEARCH RESULTS" title={query ? `Results for “${query}”` : 'Search the collection'} /><div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{books.map((book, index) => <BookCard key={book.slug} book={book} index={index} />)}</div></section>;
 }
 
@@ -18,7 +20,9 @@ export function CategoryDetails() {
   const { category } = useParams();
   usePageTitle(category);
   const [books, setBooks] = useState([]);
-  useEffect(() => api.books({ category }).then(({ items }) => setBooks(items)).catch(() => setBooks([])), [category]);
+  useEffect(() => {
+    api.books({ category }).then(({ items }) => setBooks(items)).catch(() => setBooks([]));
+  }, [category]);
   return <section className="page-shell py-16"><PageIntro eyebrow="CATEGORY" title={category || 'Collection'} /><div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{books.map((book, index) => <BookCard key={book.slug} book={book} index={index} />)}</div></section>;
 }
 
@@ -26,7 +30,9 @@ export function AuthorDetails() {
   const { name } = useParams();
   usePageTitle(name || 'Author');
   const [books, setBooks] = useState([]);
-  useEffect(() => api.books({ search: name }).then(({ items }) => setBooks(items)).catch(() => setBooks([])), [name]);
+  useEffect(() => {
+    api.books({ search: name }).then(({ items }) => setBooks(items)).catch(() => setBooks([]));
+  }, [name]);
   return <section className="page-shell py-16"><PageIntro eyebrow="AUTHOR" title={name?.replaceAll('-', ' ') || 'Author'} description="Explore the selected works in this international author collection." /><div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{books.map((book, index) => <BookCard key={book.slug} book={book} index={index} />)}</div></section>;
 }
 
@@ -43,7 +49,9 @@ export function Profile() {
 export function Orders() {
   usePageTitle('Order history');
   const [orders, setOrders] = useState([]);
-  useEffect(() => api.orders().then(({ items }) => setOrders(items)).catch(() => setOrders([])), []);
+  useEffect(() => {
+    api.orders().then(({ items }) => setOrders(items)).catch(() => setOrders([]));
+  }, []);
   return <section className="page-shell py-16"><PageIntro eyebrow="ORDER HISTORY" title="Your collected stories." />{orders.length === 0 ? <p className="mt-10 text-muted">No orders have been created in this session.</p> : <div className="mt-10 space-y-3">{orders.map((order) => <article key={order.id} className="rounded-2xl border border-white/[0.08] bg-card/60 p-5"><p className="text-sm text-copy">{order.id}</p><p className="mt-2 text-xs text-muted">{order.status} · ${order.total.toFixed(2)} · {order.items.length} items</p></article>)}</div>}</section>;
 }
 
