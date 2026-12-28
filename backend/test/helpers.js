@@ -20,7 +20,9 @@ export async function startApi(t) {
   };
 }
 
-export async function register(call, email = 'reader@example.com') {
+let readers = 0;
+
+export async function register(call, email = `reader${(readers += 1)}@example.com`) {
   const { body } = await call('/auth/register', {
     method: 'POST',
     body: { email, password: 'password123', firstName: 'Test', lastName: 'Reader' },

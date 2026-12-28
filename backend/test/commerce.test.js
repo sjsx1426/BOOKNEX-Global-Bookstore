@@ -9,3 +9,11 @@ test('cart rejects unknown books and bad quantities', async (t) => {
     assert.equal((await call('/cart', { method: 'PUT', token, body: { items } })).status, 400);
   }
 });
+
+test('wishlist rejects unknown books and removes duplicates', async (t) => {
+  const call = await startApi(t);
+  const { token } = await register(call);
+  assert.equal((await call('/wishlist', { method: 'PUT', token, body: { items: ['missing'] } })).status, 400);
+  const { body } = await call('/wishlist', { method: 'PUT', token, body: { items: ['dune', 'dune'] } });
+  assert.deepEqual(body.items, ['dune']);
+});
