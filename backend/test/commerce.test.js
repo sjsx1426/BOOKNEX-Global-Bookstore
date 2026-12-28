@@ -44,3 +44,10 @@ test('orders need a complete shipping address', async (t) => {
   assert.equal((await order(call, token, { address: { ...address, city: '  ' } })).status, 400);
   assert.equal((await order(call, token, { address: 'somewhere' })).status, 400);
 });
+
+test('orders require the UPI payment method', async (t) => {
+  const call = await startApi(t);
+  const { token } = await register(call);
+  assert.equal((await order(call, token, { payment: undefined })).status, 400);
+  assert.equal((await order(call, token)).status, 201);
+});

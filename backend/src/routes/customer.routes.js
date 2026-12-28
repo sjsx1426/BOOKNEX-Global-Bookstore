@@ -30,11 +30,9 @@ router.post('/orders', (req, res, next) => {
     if (!isAddress(req.body.address)) {
       return res.status(400).json({ error: 'Complete every shipping address field.' });
     }
-    if (req.body.payment?.method === 'UPI') {
-      const upiId = String(req.body.payment.upiId || '').trim();
-      if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{2,}$/.test(upiId)) {
-        return res.status(400).json({ error: 'Enter a valid UPI ID.' });
-      }
+    const upiId = String(req.body.payment?.upiId || '').trim();
+    if (req.body.payment?.method !== 'UPI' || !/^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{2,}$/.test(upiId)) {
+      return res.status(400).json({ error: 'Enter a valid UPI ID.' });
     }
     const order = createOrder({
       userId: req.user.sub,
