@@ -3,7 +3,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { createOrder, getCart, getOrders, getWishlist, setCart, setWishlist } from '../store.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(['/cart', '/wishlist', '/orders'], requireAuth);
 
 router.get('/cart', (req, res) => res.json({ items: getCart(req.user.sub) }));
 router.put('/cart', (req, res) => res.json({ items: setCart(req.user.sub, req.body.items || []) }));
