@@ -1,12 +1,17 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { isCartItems } from '../validation.js';
 import { createOrder, getCart, getOrders, getWishlist, setCart, setWishlist } from '../store.js';
 
 const router = Router();
 router.use(['/cart', '/wishlist', '/orders'], requireAuth);
 
 router.get('/cart', (req, res) => res.json({ items: getCart(req.user.sub) }));
-router.put('/cart', (req, res) => res.json({ items: setCart(req.user.sub, req.body.items || []) }));
+router.put('/cart', (req, res) => {
+  const items = req.body?.items;
+  if (!isCartItems(items)) return res.status(400).json({ error: 'Invalid cart items.' });
+  return res.json({ items: setCart(req.user.sub, items) });
+});
 router.get('/wishlist', (req, res) => res.json({ items: getWishlist(req.user.sub) }));
 router.put('/wishlist', (req, res) => res.json({ items: setWishlist(req.user.sub, req.body.items || []) }));
 

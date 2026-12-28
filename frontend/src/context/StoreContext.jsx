@@ -26,14 +26,14 @@ export function StoreProvider({ children }) {
   function addToCart(book) {
     const existing = cart.find((item) => item.slug === book.slug);
     saveCart(existing
-      ? cart.map((item) => item.slug === book.slug ? { ...item, quantity: item.quantity + 1 } : item)
+      ? cart.map((item) => item.slug === book.slug ? { ...item, quantity: Math.min(10, item.quantity + 1) } : item)
       : [...cart, { slug: book.slug, quantity: 1 }]);
   }
 
   function updateCart(slug, quantity) {
     saveCart(quantity < 1
       ? cart.filter((item) => item.slug !== slug)
-      : cart.map((item) => item.slug === slug ? { ...item, quantity } : item));
+      : cart.map((item) => item.slug === slug ? { ...item, quantity: Math.min(10, quantity) } : item));
   }
 
   function toggleWishlist(book) {
