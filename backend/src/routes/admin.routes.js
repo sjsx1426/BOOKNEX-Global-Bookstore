@@ -1,17 +1,14 @@
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { books } from '../data/books.js';
-import { getOrders } from '../store.js';
+import { getStoreStats } from '../store.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
 
-router.get('/dashboard', (req, res) => {
-  const orders = getOrders(req.user.sub);
+router.get('/dashboard', (_req, res) => {
   res.json({
-    revenue: orders.reduce((sum, order) => sum + order.total, 0),
-    orders: orders.length,
-    customers: 1,
+    ...getStoreStats(),
     books: books.length,
     lowStock: books.filter((book) => book.stock < 20).length,
   });

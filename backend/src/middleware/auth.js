@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/secret.js';
 
 export function requireAuth(req, res, next) {
   const [scheme, token] = (req.headers.authorization || '').split(' ');
@@ -7,7 +8,7 @@ export function requireAuth(req, res, next) {
   }
 
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET || 'development-only-secret-change-before-production');
+    req.user = jwt.verify(token, getJwtSecret());
     return next();
   } catch {
     return res.status(401).json({ error: 'Session is invalid or expired.' });

@@ -11,9 +11,11 @@ export default function Register() {
   const { loginSession } = useStore();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
+    setBusy(true);
     setError('');
     try {
       const result = await api.register(form);
@@ -21,6 +23,8 @@ export default function Register() {
       navigate('/account');
     } catch (requestError) {
       setError(requestError.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -39,7 +43,7 @@ export default function Register() {
             <label className="text-sm text-muted sm:col-span-2">Password · 8 characters minimum<input type="password" minLength={8} required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="mt-2 min-h-12 w-full rounded-xl border border-white/10 bg-background/50 px-4 text-copy outline-none focus:border-accent/50" /></label>
           </div>
           {error && <p className="mt-4 rounded-xl border border-red-400/20 bg-red-400/[0.06] px-4 py-3 text-sm text-red-200">{error}</p>}
-          <button type="submit" className="mt-6 min-h-12 w-full rounded-full bg-gold text-sm font-bold text-background">Create account</button>
+          <button disabled={busy} type="submit" className="mt-6 min-h-12 w-full rounded-full bg-gold text-sm font-bold text-background disabled:opacity-60">{busy ? 'Creating account…' : 'Create account'}</button>
           <p className="mt-6 text-center text-sm text-muted">Already a reader? <Link className="text-accent" to="/login">Sign in</Link></p>
         </form>
       </div>

@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { books } from './data/books.js';
+import { getJwtSecret } from './config/secret.js';
 
 const users = new Map();
 const carts = new Map();
@@ -11,7 +13,7 @@ const coupons = [
   { code: 'READMORE15', percentOff: 15, minimumAmount: 50, active: true },
 ];
 
-export function createUser({ email, password, firstName, lastName }) {
+export function createUser({ email, password, firstName, lastName }, role = 'CUSTOMER') {
   const normalized = email.trim().toLowerCase();
   if ([...users.values()].some((user) => user.email === normalized)) {
     const error = new Error('An account already exists for this email.');
@@ -20,17 +22,23 @@ export function createUser({ email, password, firstName, lastName }) {
   }
 
   const user = {
-    id: `USR-${users.size + 1}`,
+    id: `USR-${randomUUID()}`,
     email: normalized,
     passwordHash: bcrypt.hashSync(password, 12),
     firstName: firstName.trim(),
     lastName: lastName.trim(),
-    role: normalized === 'admin@booknex.com' ? 'ADMIN' : 'CUSTOMER',
+    role,
   };
   users.set(user.id, user);
   carts.set(user.id, []);
   wishlists.set(user.id, []);
   return publicUser(user);
+}
+
+export function ensureAdmin({ email, password } = {}) {
+  if (!email || !password) return null;
+  if (password.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+  return createUser({ email, password, firstName: 'Store', lastName: 'Admin' }, 'ADMIN');
 }
 
 export function authenticateUser({ email, password }) {
@@ -57,7 +65,7 @@ export function publicUser(user) {
 export function issueToken(user) {
   return jwt.sign(
     { sub: user.id, email: user.email, role: user.role },
-    process.env.JWT_SECRET || 'development-only-secret-change-before-production',
+    getJwtSecret(),
     { expiresIn: '7d' },
   );
 }
@@ -67,8 +75,9 @@ export function findUser(userId) {
 }
 
 export function getBooks(filters = {}) {
-  const query = (filters.search || '').trim().toLowerCase();
-  const category = filters.category || '';
+  const text = (value) => (typeof value === 'string' ? value : '');
+  const query = text(filters.search).trim().toLowerCase();
+  const category = text(filters.category);
   const sort = filters.sort || 'featured';
   const min = Number(filters.min) || 0;
   const max = Number(filters.max) || Infinity;
@@ -123,7 +132,7 @@ export function createOrder({ userId, items, address, couponCode, payment }) {
   const shipping = subtotal >= 75 ? 0 : 6.95;
   const total = Number((subtotal - discount + shipping).toFixed(2));
   const order = {
-    id: `BNX-${Date.now().toString(36).toUpperCase()}`,
+    id: `BNX-${randomUUID().slice(0, 13).toUpperCase()}`,
     userId,
     status: 'PAID',
     address,
@@ -140,6 +149,14 @@ export function createOrder({ userId, items, address, couponCode, payment }) {
   orders.unshift(order);
   carts.set(userId, []);
   return order;
+}
+
+export function getStoreStats() {
+  return {
+    revenue: Number(orders.reduce((sum, order) => sum + order.total, 0).toFixed(2)),
+    orders: orders.length,
+    customers: [...users.values()].filter((user) => user.role === 'CUSTOMER').length,
+  };
 }
 
 export function getOrders(userId) {

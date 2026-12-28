@@ -1,14 +1,22 @@
-# BOOKNEX API Foundation
+# BOOKNEX API
 
-| Method | Path | Status |
+Base path: `/api/v1`. Data is held in memory and resets when the server restarts.
+Authenticated routes need `Authorization: Bearer <token>`.
+
+| Method | Path | Access |
 | --- | --- | --- |
-| `GET` | `/api/v1/health` | Implemented |
-| `GET` | `/api/v1/books` | Reserved for Phase 2 |
-| `GET` | `/api/v1/categories` | Reserved for Phase 2 |
-| `POST` | `/api/v1/auth/register` | Reserved for authentication phase |
-| `POST` | `/api/v1/auth/login` | Reserved for authentication phase |
-| `GET` | `/api/v1/cart` | Reserved for commerce phase |
-| `GET` | `/api/v1/wishlist` | Reserved for commerce phase |
+| `GET` | `/health` | Public |
+| `GET` | `/books` (`search`, `category`, `sort`, `min`, `max`) | Public |
+| `GET` | `/books/categories`, `/books/featured`, `/books/:slug` | Public |
+| `POST` | `/auth/register`, `/auth/login`, `/auth/admin/login` | Public |
+| `GET` | `/auth/me` | Signed in |
+| `GET`, `PUT` | `/cart`, `/wishlist` | Signed in |
+| `GET`, `POST` | `/orders` | Signed in |
+| `GET` | `/admin/dashboard`, `/admin/books` | Administrator |
 
-The foundation currently exposes no database-backed or fake authentication
-behavior. Unknown API paths return a structured JSON 404 response.
+## Rules
+
+- Cart quantities are whole numbers from 1 to 10.
+- Orders need at least one item, a complete address and a UPI ID. Payment is a demo.
+- The administrator is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+- `JWT_SECRET` is required when `NODE_ENV=production`.
