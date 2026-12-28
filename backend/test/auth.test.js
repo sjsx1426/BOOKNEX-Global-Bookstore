@@ -32,3 +32,9 @@ test('registration rejects non-text fields', async (t) => {
   });
   assert.equal(status, 400);
 });
+
+test('login endpoints answer 400 when the body is missing', async (t) => {
+  const call = await startApi(t);
+  assert.equal((await call('/auth/login', { method: 'POST' })).status, 400);
+  assert.equal((await call('/auth/admin/login', { method: 'POST' })).status, 400);
+});

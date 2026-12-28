@@ -4,6 +4,10 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
+function hasCredentials(body) {
+  return typeof body?.email === 'string' && typeof body?.password === 'string' && Boolean(body.email && body.password);
+}
+
 router.post('/register', (req, res, next) => {
   try {
     const { email, password, firstName, lastName } = req.body || {};
@@ -20,9 +24,8 @@ router.post('/register', (req, res, next) => {
 
 router.post('/login', (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
-    const user = authenticateUser({ email, password });
+    if (!hasCredentials(req.body)) return res.status(400).json({ error: 'Email and password are required.' });
+    const user = authenticateUser(req.body);
     const publicUserData = publicUser(user);
     return res.json({ user: publicUserData, token: issueToken(publicUserData) });
   } catch (error) {
@@ -32,6 +35,7 @@ router.post('/login', (req, res, next) => {
 
 router.post('/admin/login', (req, res, next) => {
   try {
+    if (!hasCredentials(req.body)) return res.status(400).json({ error: 'Email and password are required.' });
     const user = authenticateUser(req.body);
     if (user.role !== 'ADMIN') return res.status(403).json({ error: 'Administrator access is required.' });
     return res.json({ user: publicUser(user), token: issueToken(publicUser(user)) });
