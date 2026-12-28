@@ -14,7 +14,6 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
-    event.preventEvent?.();
     event.preventDefault();
     setBusy(true);
     setError('');
