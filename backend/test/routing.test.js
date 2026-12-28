@@ -15,3 +15,10 @@ test('both local frontend origins are allowed', async (t) => {
     assert.equal(headers.get('access-control-allow-origin'), origin);
   }
 });
+
+test('malformed JSON gets a clear message', async (t) => {
+  const call = await startApi(t);
+  const { status, body } = await call('/auth/login', { method: 'POST', raw: '{bad' });
+  assert.equal(status, 400);
+  assert.equal(body.error, 'Request body must be valid JSON.');
+});
