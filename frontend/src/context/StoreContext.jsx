@@ -3,10 +3,20 @@ import { api } from '../services/api.js';
 
 const StoreContext = createContext(null);
 
+function readStored(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function StoreProvider({ children }) {
-  const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem('booknex-cart') || '[]'));
-  const [wishlist, setWishlist] = useState(() => JSON.parse(localStorage.getItem('booknex-wishlist') || '[]'));
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('booknex-user') || 'null'));
+  const [cart, setCart] = useState(() => readStored('booknex-cart', []));
+  const [wishlist, setWishlist] = useState(() => readStored('booknex-wishlist', []));
+  const [user, setUser] = useState(() => readStored('booknex-user', null));
 
   useEffect(() => localStorage.setItem('booknex-cart', JSON.stringify(cart)), [cart]);
   useEffect(() => localStorage.setItem('booknex-wishlist', JSON.stringify(wishlist)), [wishlist]);
