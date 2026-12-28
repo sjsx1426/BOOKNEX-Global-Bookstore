@@ -35,7 +35,7 @@ export default function Cart() {
                   <div className="flex flex-1 flex-col justify-between py-1">
                     <div><h2 className="font-display text-xl text-copy">{book.title}</h2><p className="text-xs text-muted">{book.author}</p></div>
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center rounded-full border border-white/10"><button type="button" onClick={() => updateCart(item.slug, item.quantity - 1)} className="size-8">−</button><span className="w-8 text-center text-sm">{item.quantity}</span><button type="button" onClick={() => updateCart(item.slug, item.quantity + 1)} className="size-8">+</button></div>
+                      <div className="flex items-center rounded-full border border-white/10"><button type="button" onClick={() => updateCart(item.slug, item.quantity - 1)} className="size-8">−</button><span className="w-8 text-center text-sm">{item.quantity}</span><button type="button" disabled={item.quantity >= 10} onClick={() => updateCart(item.slug, item.quantity + 1)} className="size-8 disabled:opacity-40">+</button></div>
                       <span className="text-sm text-copy">${((book.discountPrice || book.price) * item.quantity).toFixed(2)}</span>
                     </div>
                   </div>
