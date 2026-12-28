@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { books } from './data/books.js';
@@ -21,7 +22,7 @@ export function createUser({ email, password, firstName, lastName }, role = 'CUS
   }
 
   const user = {
-    id: `USR-${users.size + 1}`,
+    id: `USR-${randomUUID()}`,
     email: normalized,
     passwordHash: bcrypt.hashSync(password, 12),
     firstName: firstName.trim(),

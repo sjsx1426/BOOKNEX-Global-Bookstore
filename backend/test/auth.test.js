@@ -18,3 +18,9 @@ test('an administrator can be seeded from configuration', async (t) => {
   assert.equal(status, 200);
   assert.equal(body.user.role, 'ADMIN');
 });
+
+test('user ids are not predictable after a restart', async (t) => {
+  const call = await startApi(t);
+  const { user } = await register(call, 'ids@example.com');
+  assert.match(user.id, /^USR-[0-9a-f-]{36}$/);
+});
