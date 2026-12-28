@@ -45,6 +45,15 @@ export function StoreProvider({ children }) {
     }).catch(() => {});
   }, [user?.id]);
 
+  useEffect(() => {
+    function endExpiredSession() {
+      localStorage.removeItem('booknex-token');
+      setUser(null);
+    }
+    window.addEventListener('booknex:session-expired', endExpiredSession);
+    return () => window.removeEventListener('booknex:session-expired', endExpiredSession);
+  }, []);
+
   function saveCart(items) {
     setCart(items);
     if (user) api.saveCart(items).catch(() => {});

@@ -11,6 +11,9 @@ async function request(path, options = {}) {
     },
   });
   const data = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
+  if (response.status === 401 && token && !path.startsWith('/auth/')) {
+    window.dispatchEvent(new Event('booknex:session-expired'));
+  }
   if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
   return data;
 }
