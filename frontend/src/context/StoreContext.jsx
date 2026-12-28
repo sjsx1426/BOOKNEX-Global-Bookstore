@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../services/api.js';
 
 const StoreContext = createContext(null);
@@ -22,11 +22,28 @@ export function StoreProvider({ children }) {
   useEffect(() => localStorage.setItem('booknex-wishlist', JSON.stringify(wishlist)), [wishlist]);
   useEffect(() => localStorage.setItem('booknex-user', JSON.stringify(user)), [user]);
 
+  const mergeGuestData = useRef(false);
+
   useEffect(() => {
     if (!user) return;
-    api.cart().then(({ items }) => setCart(items)).catch(() => {});
-    api.wishlist().then(({ items }) => setWishlist(items)).catch(() => {});
-  }, [Boolean(user)]);
+    const merge = mergeGuestData.current;
+    mergeGuestData.current = false;
+
+    api.cart().then(({ items }) => {
+      if (!merge) return setCart(items);
+      const saved = new Set(items.map((item) => item.slug));
+      const merged = [...items, ...cart.filter((item) => !saved.has(item.slug))];
+      setCart(merged);
+      return api.saveCart(merged);
+    }).catch(() => {});
+
+    api.wishlist().then(({ items }) => {
+      if (!merge) return setWishlist(items);
+      const merged = [...new Set([...items, ...wishlist])];
+      setWishlist(merged);
+      return api.saveWishlist(merged);
+    }).catch(() => {});
+  }, [user?.id]);
 
   function saveCart(items) {
     setCart(items);
@@ -55,6 +72,7 @@ export function StoreProvider({ children }) {
 
   function loginSession(nextUser, token) {
     localStorage.setItem('booknex-token', token);
+    mergeGuestData.current = true;
     setUser(nextUser);
   }
 
