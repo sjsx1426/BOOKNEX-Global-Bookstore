@@ -132,7 +132,7 @@ export function createOrder({ userId, items, address, couponCode, payment }) {
   const shipping = subtotal >= 75 ? 0 : 6.95;
   const total = Number((subtotal - discount + shipping).toFixed(2));
   const order = {
-    id: `BNX-${Date.now().toString(36).toUpperCase()}`,
+    id: `BNX-${randomUUID().slice(0, 13).toUpperCase()}`,
     userId,
     status: 'PAID',
     address,

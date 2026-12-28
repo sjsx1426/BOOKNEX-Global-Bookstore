@@ -51,3 +51,10 @@ test('orders require the UPI payment method', async (t) => {
   assert.equal((await order(call, token, { payment: undefined })).status, 400);
   assert.equal((await order(call, token)).status, 201);
 });
+
+test('order ids are unique', async (t) => {
+  const call = await startApi(t);
+  const { token } = await register(call);
+  const results = await Promise.all([1, 2, 3, 4, 5].map(() => order(call, token)));
+  assert.equal(new Set(results.map((result) => result.body.id)).size, 5);
+});
