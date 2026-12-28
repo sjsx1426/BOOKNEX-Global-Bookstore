@@ -2,14 +2,19 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:4000/api
 
 async function request(path, options = {}) {
   const token = localStorage.getItem('booknex-token');
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error('Cannot reach the BOOKNEX server. Check your connection and try again.');
+  }
   const data = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
   if (response.status === 401 && token && !path.startsWith('/auth/')) {
     window.dispatchEvent(new Event('booknex:session-expired'));
