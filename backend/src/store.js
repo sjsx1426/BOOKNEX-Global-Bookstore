@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { books } from './data/books.js';
+import { getJwtSecret } from './config/secret.js';
 
 const users = new Map();
 const carts = new Map();
@@ -63,7 +64,7 @@ export function publicUser(user) {
 export function issueToken(user) {
   return jwt.sign(
     { sub: user.id, email: user.email, role: user.role },
-    process.env.JWT_SECRET || 'development-only-secret-change-before-production',
+    getJwtSecret(),
     { expiresIn: '7d' },
   );
 }
