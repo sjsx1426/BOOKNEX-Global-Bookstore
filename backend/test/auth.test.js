@@ -7,3 +7,14 @@ test('registering with the admin address does not grant admin rights', async (t)
   const { user } = await register(call, 'admin@booknex.com');
   assert.equal(user.role, 'CUSTOMER');
 });
+
+test('an administrator can be seeded from configuration', async (t) => {
+  const { ensureAdmin } = await import('../src/store.js');
+  ensureAdmin({ email: 'boss@example.com', password: 'a-long-password' });
+  const call = await startApi(t);
+  const { status, body } = await call('/auth/admin/login', {
+    method: 'POST', body: { email: 'boss@example.com', password: 'a-long-password' },
+  });
+  assert.equal(status, 200);
+  assert.equal(body.user.role, 'ADMIN');
+});

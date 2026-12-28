@@ -11,7 +11,7 @@ const coupons = [
   { code: 'READMORE15', percentOff: 15, minimumAmount: 50, active: true },
 ];
 
-export function createUser({ email, password, firstName, lastName }) {
+export function createUser({ email, password, firstName, lastName }, role = 'CUSTOMER') {
   const normalized = email.trim().toLowerCase();
   if ([...users.values()].some((user) => user.email === normalized)) {
     const error = new Error('An account already exists for this email.');
@@ -25,12 +25,18 @@ export function createUser({ email, password, firstName, lastName }) {
     passwordHash: bcrypt.hashSync(password, 12),
     firstName: firstName.trim(),
     lastName: lastName.trim(),
-    role: 'CUSTOMER',
+    role,
   };
   users.set(user.id, user);
   carts.set(user.id, []);
   wishlists.set(user.id, []);
   return publicUser(user);
+}
+
+export function ensureAdmin({ email, password } = {}) {
+  if (!email || !password) return null;
+  if (password.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+  return createUser({ email, password, firstName: 'Store', lastName: 'Admin' }, 'ADMIN');
 }
 
 export function authenticateUser({ email, password }) {

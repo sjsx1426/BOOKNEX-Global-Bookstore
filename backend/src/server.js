@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import app from './app.js';
 import { getEnv } from './config/env.js';
+import { ensureAdmin } from './store.js';
 
 const { port } = getEnv();
+ensureAdmin({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD });
 const server = app.listen(port, () => {
   console.info(`BOOKNEX API listening on http://localhost:${port}`);
 });
