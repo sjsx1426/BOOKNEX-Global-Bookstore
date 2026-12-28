@@ -25,7 +25,7 @@ export function createUser({ email, password, firstName, lastName }) {
     passwordHash: bcrypt.hashSync(password, 12),
     firstName: firstName.trim(),
     lastName: lastName.trim(),
-    role: normalized === 'admin@booknex.com' ? 'ADMIN' : 'CUSTOMER',
+    role: 'CUSTOMER',
   };
   users.set(user.id, user);
   carts.set(user.id, []);
