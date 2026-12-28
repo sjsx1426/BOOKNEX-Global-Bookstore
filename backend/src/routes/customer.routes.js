@@ -21,7 +21,7 @@ router.put('/wishlist', (req, res) => {
 
 router.post('/orders', (req, res, next) => {
   try {
-    if (!Array.isArray(req.body.items) || !req.body.address) {
+    if (!Array.isArray(req.body?.items) || req.body.items.length === 0 || !req.body.address) {
       return res.status(400).json({ error: 'Cart items and a shipping address are required.' });
     }
     if (req.body.payment?.method === 'UPI') {

@@ -17,3 +17,15 @@ test('wishlist rejects unknown books and removes duplicates', async (t) => {
   const { body } = await call('/wishlist', { method: 'PUT', token, body: { items: ['dune', 'dune'] } });
   assert.deepEqual(body.items, ['dune']);
 });
+
+const address = { name: 'Test Reader', line1: '1 Road', city: 'Town', postalCode: '12345', country: 'US' };
+const payment = { method: 'UPI', provider: 'UPI', upiId: 'name@bank' };
+const order = (call, token, changes = {}) => call('/orders', {
+  method: 'POST', token, body: { items: [{ slug: 'dune', quantity: 1 }], address, payment, ...changes },
+});
+
+test('empty orders are rejected', async (t) => {
+  const call = await startApi(t);
+  const { token } = await register(call);
+  assert.equal((await order(call, token, { items: [] })).status, 400);
+});
