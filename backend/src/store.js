@@ -75,8 +75,9 @@ export function findUser(userId) {
 }
 
 export function getBooks(filters = {}) {
-  const query = (filters.search || '').trim().toLowerCase();
-  const category = filters.category || '';
+  const text = (value) => (typeof value === 'string' ? value : '');
+  const query = text(filters.search).trim().toLowerCase();
+  const category = text(filters.category);
   const sort = filters.sort || 'featured';
   const min = Number(filters.min) || 0;
   const max = Number(filters.max) || Infinity;
