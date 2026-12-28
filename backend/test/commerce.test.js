@@ -37,3 +37,10 @@ test('orders reject out-of-range quantities', async (t) => {
     assert.equal((await order(call, token, { items: [{ slug: 'dune', quantity }] })).status, 400);
   }
 });
+
+test('orders need a complete shipping address', async (t) => {
+  const call = await startApi(t);
+  const { token } = await register(call);
+  assert.equal((await order(call, token, { address: { ...address, city: '  ' } })).status, 400);
+  assert.equal((await order(call, token, { address: 'somewhere' })).status, 400);
+});

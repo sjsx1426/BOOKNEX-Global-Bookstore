@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
-import { isCartItems, isWishlist } from '../validation.js';
+import { isAddress, isCartItems, isWishlist } from '../validation.js';
 import { createOrder, getCart, getOrders, getWishlist, setCart, setWishlist } from '../store.js';
 
 const router = Router();
@@ -26,6 +26,9 @@ router.post('/orders', (req, res, next) => {
     }
     if (!isCartItems(req.body.items)) {
       return res.status(400).json({ error: 'Each item needs a valid book and a quantity from 1 to 10.' });
+    }
+    if (!isAddress(req.body.address)) {
+      return res.status(400).json({ error: 'Complete every shipping address field.' });
     }
     if (req.body.payment?.method === 'UPI') {
       const upiId = String(req.body.payment.upiId || '').trim();
