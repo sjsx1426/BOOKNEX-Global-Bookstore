@@ -5,7 +5,8 @@ import { getBooks, getBookBySlug, getCategories } from '../store.js';
 const router = Router();
 
 router.get('/', (req, res) => {
-  res.json({ items: getBooks(req.query), total: getBooks(req.query).length });
+  const items = getBooks(req.query);
+  res.json({ items, total: items.length });
 });
 
 router.get('/categories', (_req, res) => {
