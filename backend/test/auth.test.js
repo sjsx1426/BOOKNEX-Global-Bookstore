@@ -24,3 +24,11 @@ test('user ids are not predictable after a restart', async (t) => {
   const { user } = await register(call, 'ids@example.com');
   assert.match(user.id, /^USR-[0-9a-f-]{36}$/);
 });
+
+test('registration rejects non-text fields', async (t) => {
+  const call = await startApi(t);
+  const { status } = await call('/auth/register', {
+    method: 'POST', body: { email: 42, password: 'password123', firstName: 'A', lastName: 'B' },
+  });
+  assert.equal(status, 400);
+});

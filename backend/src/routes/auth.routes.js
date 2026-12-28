@@ -6,8 +6,9 @@ const router = Router();
 
 router.post('/register', (req, res, next) => {
   try {
-    const { email, password, firstName, lastName } = req.body;
-    if (!email || !password || password.length < 8 || !firstName || !lastName) {
+    const { email, password, firstName, lastName } = req.body || {};
+    const allText = [email, password, firstName, lastName].every((value) => typeof value === 'string' && value.trim());
+    if (!allText || password.length < 8) {
       return res.status(400).json({ error: 'Provide a valid name, email, and password of at least 8 characters.' });
     }
     const user = createUser({ email, password, firstName, lastName });
