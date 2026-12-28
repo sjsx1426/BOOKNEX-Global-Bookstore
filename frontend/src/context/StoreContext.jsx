@@ -79,6 +79,8 @@ export function StoreProvider({ children }) {
   function logout() {
     localStorage.removeItem('booknex-token');
     setUser(null);
+    setCart([]);
+    setWishlist([]);
   }
 
   const value = useMemo(() => ({
