@@ -24,6 +24,9 @@ router.post('/orders', (req, res, next) => {
     if (!Array.isArray(req.body?.items) || req.body.items.length === 0 || !req.body.address) {
       return res.status(400).json({ error: 'Cart items and a shipping address are required.' });
     }
+    if (!isCartItems(req.body.items)) {
+      return res.status(400).json({ error: 'Each item needs a valid book and a quantity from 1 to 10.' });
+    }
     if (req.body.payment?.method === 'UPI') {
       const upiId = String(req.body.payment.upiId || '').trim();
       if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{2,}$/.test(upiId)) {

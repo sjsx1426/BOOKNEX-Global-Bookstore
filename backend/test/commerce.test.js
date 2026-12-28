@@ -29,3 +29,11 @@ test('empty orders are rejected', async (t) => {
   const { token } = await register(call);
   assert.equal((await order(call, token, { items: [] })).status, 400);
 });
+
+test('orders reject out-of-range quantities', async (t) => {
+  const call = await startApi(t);
+  const { token } = await register(call);
+  for (const quantity of [0, 1.5, 11]) {
+    assert.equal((await order(call, token, { items: [{ slug: 'dune', quantity }] })).status, 400);
+  }
+});
