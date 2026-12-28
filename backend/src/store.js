@@ -151,6 +151,14 @@ export function createOrder({ userId, items, address, couponCode, payment }) {
   return order;
 }
 
+export function getStoreStats() {
+  return {
+    revenue: Number(orders.reduce((sum, order) => sum + order.total, 0).toFixed(2)),
+    orders: orders.length,
+    customers: [...users.values()].filter((user) => user.role === 'CUSTOMER').length,
+  };
+}
+
 export function getOrders(userId) {
   return orders.filter((order) => order.userId === userId);
 }
